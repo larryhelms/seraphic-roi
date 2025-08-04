@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<!-- saved from url=(0063)file:///Users/larryhelms/Downloads/seraphic_roi_site%20(2).html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seraphic Security ROI Model — Interactive</title>
+  <style>
+    :root{
+      --bg:#0b0f1a; --card:#121828; --muted:#9aa4b2; --text:#e6ecf3; --accent:#4da3ff;
+      --good:#1ab981; --warn:#ffb020; --bad:#ff5d5d; --border:#1e2742;
+    }
+    html,body{height:100%;}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      background:linear-gradient(180deg,#0b0f1a,#0a0d16);color:var(--text);}
+    .container{max-width:1240px;margin:22px auto;padding:0 16px;}
+    h1{font-size:24px;margin:0 0 8px 0}
+    .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:1fr;gap:14px}
+    @media (min-width:1024px){.grid{grid-template-columns:430px 1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 10px 32px rgba(0,0,0,.35)}
+    h2{font-size:16px;margin:8px 0;color:#d7e3f4}
+    .section{margin-bottom:10px}
+    .row{display:grid;grid-template-columns: 1fr 120px 1fr; gap:8px; align-items:center;margin:6px 0}
+    .row label{color:#cbd6e6;font-size:13px}
+    input[type="number"]{width:100%;padding:8px;border-radius:10px;border:1px solid var(--border);background:#0e1424;color:var(--text)}
+    input[type="range"]{width:100%}
+    .toggle{display:flex;align-items:center;gap:8px;margin:8px 0}
+    .toggle input{transform:scale(1.1)}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    button{background:#111a2f;color:#dce7f7;border:1px solid var(--border);padding:8px 12px;border-radius:10px;cursor:pointer}
+    button.primary{background:var(--accent);color:#001733;border-color:#5bb0ff}
+    button.ghost{background:transparent}
+    .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+    @media (min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
+    .kpi{background:#0e1424;border:1px solid var(--border);border-radius:12px;padding:10px}
+    .kpi h3{margin:0 0 4px 0;font-size:12px;color:var(--muted);font-weight:600}
+    .kpi .val{font-size:20px;font-weight:700}
+    .kpi.good .val{color:var(--good)} .kpi.bad .val{color:var(--bad)}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{border-bottom:1px solid var(--border);padding:8px 6px;text-align:right}
+    th:first-child,td:first-child{text-align:left}
+    canvas{background:#0e1424;border:1px solid var(--border);border-radius:12px}
+    .note{font-size:12px;color:var(--muted);margin-top:6px}
+    .badge{display:inline-block;font-size:11px;padding:2px 6px;border-radius:999px;border:1px solid var(--border);background:#0d1322;margin-left:6px}
+    .row .suffix{font-size:12px;color:var(--muted)}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .help{font-size:12px;color:var(--muted)}
+    .pill{font-size:11px;padding:2px 6px;border:1px solid var(--border);border-radius:999px;background:#0d1322}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Seraphic Security ROI Model <span class="badge">Interactive</span></h1>
+    <div class="sub">Savings = <span class="pill">SSE</span> + <span class="pill">VDI</span> + <span class="pill">EDR</span> + <span class="pill">BYOD</span> (no RBI, no password resets)</div>
+    <div class="grid">
+      <div class="card">
+        <div class="section">
+          <h2>Scenario Presets</h2>
+          <div class="toolbar">
+            <button id="presetCon">Conservative</button>
+            <button id="presetExp" class="primary">Expected</button>
+            <button id="presetAgg">Aggressive</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Core Inputs</h2>
+          <div class="row">
+            <label>Users (U)</label>
+            <input type="number" id="U_num" min="0" step="1">
+            <input type="range" id="U_rng" min="0" max="100000" step="100">
+          </div>
+          <div class="row">
+            <label>Seraphic price per user per month (P)</label>
+            <input type="number" id="P_num" min="0" step="0.01">
+            <input type="range" id="P_rng" min="0" max="50" step="0.25">
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>SSE Replacement (per user / month)</h2>
+          <div class="toggle"><input type="checkbox" id="SSE_enabled" checked=""><label for="SSE_enabled">Include SSE savings</label></div>
+          <div class="row"><label>SWG $</label><input type="number" id="SWG_cost" min="0" step="0.01"><input type="range" id="SWG_cost_rng" min="0" max="20" step="0.25"></div>
+          <div class="row"><label>SWG % replaced</label><input type="number" id="SWG_pct" min="0" max="1" step="0.01"><input type="range" id="SWG_pct_rng" min="0" max="1" step="0.01"></div>
+          <div class="row"><label>CASB $</label><input type="number" id="CASB_cost" min="0" step="0.01"><input type="range" id="CASB_cost_rng" min="0" max="20" step="0.25"></div>
+          <div class="row"><label>CASB % replaced</label><input type="number" id="CASB_pct" min="0" max="1" step="0.01"><input type="range" id="CASB_pct_rng" min="0" max="1" step="0.01"></div>
+          <div class="row"><label>ZTNA $</label><input type="number" id="ZTNA_cost" min="0" step="0.01"><input type="range" id="ZTNA_cost_rng" min="0" max="20" step="0.25"></div>
+          <div class="row"><label>ZTNA % replaced</label><input type="number" id="ZTNA_pct" min="0" max="1" step="0.01"><input type="range" id="ZTNA_pct_rng" min="0" max="1" step="0.01"></div>
+        </div>
+
+        <div class="section">
+          <h2>VDI Replacement</h2>
+          <div class="toggle"><input type="checkbox" id="VDI_enabled" checked=""><label for="VDI_enabled">Include VDI savings</label></div>
+          <div class="row"><label>VDI seats total</label><input type="number" id="VDI_seats" min="0" step="1"><input type="range" id="VDI_seats_rng" min="0" max="20000" step="100"></div>
+          <div class="row"><label>VDI $ per seat / month</label><input type="number" id="VDI_cost" min="0" step="0.01"><input type="range" id="VDI_cost_rng" min="0" max="200" step="1"></div>
+          <div class="row"><label>VDI % retired</label><input type="number" id="VDI_pct" min="0" max="1" step="0.01"><input type="range" id="VDI_pct_rng" min="0" max="1" step="0.01"></div>
+        </div>
+
+        <div class="section">
+          <h2>EDR/SOC Efficiency</h2>
+          <div class="toggle"><input type="checkbox" id="EDR_enabled" checked=""><label for="EDR_enabled">Include EDR alert reduction</label></div>
+          <div class="row"><label>Annual EDR incidents triaged</label><input type="number" id="EDR_inc" min="0" step="1"><input type="range" id="EDR_inc_rng" min="0" max="100000" step="100"></div>
+          <div class="row"><label>EDR % reduction from Seraphic</label><input type="number" id="EDR_pct" min="0" max="1" step="0.01"><input type="range" id="EDR_pct_rng" min="0" max="1" step="0.01"></div>
+          <div class="row"><label>Loaded analyst hourly rate ($)</label><input type="number" id="HR_rate" min="0" step="0.01"><input type="range" id="HR_rate_rng" min="0" max="300" step="1"></div>
+          <div class="row"><label>Minutes per alert</label><input type="number" id="Min_alert" min="1" step="1"><input type="range" id="Min_alert_rng" min="1" max="120" step="1"></div>
+          <div class="toolbar">
+            <button id="min10">10 min</button>
+            <button id="min20" class="primary">20 min</button>
+            <button id="min30">30 min</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>BYOD / Devices Avoided</h2>
+          <div class="toggle"><input type="checkbox" id="BYOD_enabled" checked=""><label for="BYOD_enabled">Include BYOD savings</label></div>
+          <div class="row"><label>Devices avoided per year</label><input type="number" id="Devices" min="0" step="1"><input type="range" id="Devices_rng" min="0" max="10000" step="10"></div>
+          <div class="row"><label>Annualized cost per device</label><input type="number" id="Dev_cost" min="0" step="0.01"><input type="range" id="Dev_cost_rng" min="0" max="2000" step="10"></div>
+        </div>
+
+        <div class="toolbar">
+          <button class="primary" id="setBreakEven">Set P to break-even</button>
+          <button id="shareBtn">Copy link with current inputs</button>
+          <button class="ghost" id="resetBtn">Reset defaults</button>
+          <button class="ghost" id="exportBtn">Export CSV</button>
+        </div>
+        <div class="note">Values persist in your browser (<code>localStorage</code>). Link sharing uses URL parameters.</div>
+      </div>
+
+      <div class="card">
+        <h2>Results</h2>
+        <div class="kpis">
+          <div class="kpi"><h3>Break-even $/user/mo</h3><div class="val" id="kpiBreakEven">$1.82</div></div>
+          <div class="kpi"><h3>Annual Seraphic Cost</h3><div class="val" id="kpiAnnualCost">$1,080,000</div></div>
+          <div class="kpi good"><h3>Total Savings</h3><div class="val" id="kpiTotalSavings">$656,545</div></div>
+          <div class="kpi bad" id="netKpi"><h3>Net Benefit</h3><div class="val" id="kpiNet">-$423,455</div></div>
+        </div>
+
+        <div class="cols">
+          <div>
+            <h2>Composition (Savings)</h2>
+            <canvas id="donut" width="520" height="320"></canvas>
+          </div>
+          <div>
+            <h2>Waterfall: Savings vs Cost</h2>
+            <canvas id="water" width="520" height="320"></canvas>
+          </div>
+        </div>
+
+        <h2>Breakdown</h2>
+        <table>
+          <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+          <tbody id="breakdown"><tr><td>SSE (SWG+CASB+ZTNA)</td><td>$432,000</td></tr><tr><td>VDI (S2)</td><td>$126,000</td></tr><tr><td>EDR (S3) — $/incident $14.24</td><td>$8,545</td></tr><tr><td>BYOD (S5)</td><td>$90,000</td></tr><tr><td>Total Savings</td><td>$656,545</td></tr><tr><td>Annual Seraphic Cost</td><td>$1,080,000</td></tr><tr><td>Break-even $/user/mo</td><td>$1.82</td></tr><tr><td>Net Benefit</td><td>-$423,455</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ---------- State & Defaults ----------
+  const defaults = {
+    U: 30000,
+    P: 8.00,
+    // SSE modules
+    SSE_enabled: true,
+    SWG_cost: 3.00, SWG_pct: 0.5,
+    CASB_cost: 2.00, CASB_pct: 0.5,
+    ZTNA_cost: 1.00, ZTNA_pct: 0.5,
+    // VDI
+    VDI_enabled: true,
+    VDI_seats: 1200, VDI_cost: 35.0, VDI_pct: 1.0,
+    // EDR
+    EDR_enabled: true,
+    EDR_inc: 12000, EDR_pct: 0.10, HR_rate: 85.45, Min_alert: 20,
+    // BYOD
+    BYOD_enabled: true,
+    Devices: 600, Dev_cost: 300.0,
+  };
+  const state = {...defaults};
+
+  // Load from URL params
+  const params = new URLSearchParams(location.search);
+  for(const k of Object.keys(defaults)){
+    const v = params.get(k);
+    if(v !== null){
+      if(typeof defaults[k] === "boolean") state[k] = v === "true";
+      else state[k] = Number(v);
+    }
+  }
+  // Load from localStorage
+  try{
+    const saved = JSON.parse(localStorage.getItem("seraphic_roi_v2") || "{}");
+    Object.assign(state, saved);
+  }catch(e){}
+
+  // ---------- Selectors & Helpers ----------
+  const $ = (s)=>document.querySelector(s);
+  const fmt0 = new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',maximumFractionDigits:0});
+  const fmt2 = new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',maximumFractionDigits:2});
+  const clamp = (v,min,max)=>Math.min(max,Math.max(min,v));
+
+  function bindNumberRange(idBase){
+    const num = $("#"+idBase+"_num");
+    const rng = $("#"+idBase+"_rng");
+    const key = idBase.toUpperCase()==="U" ? "U" : (idBase==="P"?"P":idBase);
+    if(num){ num.value = state[key]; num.oninput = ()=>{ state[key] = Number(num.value); if(rng){ rng.value = state[key]; } update(); save(); }; }
+    if(rng){ rng.value = state[key]; rng.oninput = ()=>{ state[key] = Number(rng.value); if(num){ num.value = state[key]; } update(); save(); }; }
+  }
+
+  function bindPair(numId, rngId, key, min=0, max=1e9){
+    const num = $("#"+numId), rng = $("#"+rngId);
+    if(num){ num.value = state[key]; num.oninput = ()=>{ state[key] = clamp(Number(num.value), min, max); if(rng){ rng.value = state[key]; } update(); save(); }; }
+    if(rng){ rng.value = state[key]; rng.oninput = ()=>{ state[key] = clamp(Number(rng.value), min, max); if(num){ num.value = state[key]; } update(); save(); }; }
+  }
+
+  function bindCheck(id, key){
+    const el = $("#"+id);
+    el.checked = !!state[key];
+    el.onchange = ()=>{ state[key] = el.checked; update(); save(); };
+  }
+
+  function preset(kind){
+    if(kind==="con"){
+      Object.assign(state, {
+        U: 30000, P: 6.00,
+        SSE_enabled: true, SWG_cost: 2.0, SWG_pct: 0.3, CASB_cost: 1.5, CASB_pct: 0.3, ZTNA_cost: 0.5, ZTNA_pct: 0.3,
+        VDI_enabled: true, VDI_seats: 500, VDI_cost: 35, VDI_pct: 0.6,
+        EDR_enabled: true, EDR_inc: 6000, EDR_pct: 0.10, HR_rate: 85.45, Min_alert: 15,
+        BYOD_enabled: true, Devices: 300, Dev_cost: 300
+      });
+    }else if(kind==="exp"){
+      Object.assign(state, {
+        U: 30000, P: 8.00,
+        SSE_enabled: true, SWG_cost: 3.0, SWG_pct: 0.5, CASB_cost: 2.0, CASB_pct: 0.5, ZTNA_cost: 1.0, ZTNA_pct: 0.5,
+        VDI_enabled: true, VDI_seats: 1200, VDI_cost: 35, VDI_pct: 1.0,
+        EDR_enabled: true, EDR_inc: 12000, EDR_pct: 0.10, HR_rate: 85.45, Min_alert: 20,
+        BYOD_enabled: true, Devices: 600, Dev_cost: 300
+      });
+    }else{ // agg
+      Object.assign(state, {
+        U: 30000, P: 12.00,
+        SSE_enabled: true, SWG_cost: 4.0, SWG_pct: 0.7, CASB_cost: 3.0, CASB_pct: 0.7, ZTNA_cost: 2.0, ZTNA_pct: 0.7,
+        VDI_enabled: true, VDI_seats: 2000, VDI_cost: 40, VDI_pct: 1.0,
+        EDR_enabled: true, EDR_inc: 15000, EDR_pct: 0.12, HR_rate: 90, Min_alert: 25,
+        BYOD_enabled: true, Devices: 900, Dev_cost: 350
+      });
+    }
+    wire(); update(); save();
+  }
+
+  function compute(){
+    const U = state.U, P = state.P;
+    const SSE = state.SSE_enabled ? U*12*(state.SWG_cost*state.SWG_pct + state.CASB_cost*state.CASB_pct + state.ZTNA_cost*state.ZTNA_pct) : 0;
+    const S2 = state.VDI_enabled ? state.VDI_seats*state.VDI_pct*12*state.VDI_cost : 0;
+    const edrCostPer = (state.HR_rate * (state.Min_alert/60));
+    const S3 = state.EDR_enabled ? state.EDR_inc*state.EDR_pct*edrCostPer : 0;
+    const S5 = state.BYOD_enabled ? state.Devices*state.Dev_cost : 0;
+    const totalSavings = SSE + S2 + S3 + S5;
+    const annualCost = U*12*P;
+    const net = totalSavings - annualCost;
+    const be = (U>0) ? (totalSavings / (U*12)) : 0;
+    return {SSE,S2,S3,S5,totalSavings,annualCost,net,be,edrCostPer};
+  }
+
+  // ---------- Charts ----------
+  function drawDonut(canvas, parts){
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+    const total = Object.values(parts).reduce((a,b)=>a+b,0);
+    if(total<=0){ drawEmpty(canvas,"No savings selected"); return; }
+    const cx=W/2, cy=H/2, r=Math.min(W,H)*0.38, inner=r*0.55;
+    const colors = ["#4da3ff","#1ab981","#ffb020","#b781ff"];
+    const labels = Object.keys(parts);
+    let start= -Math.PI/2; let i=0;
+    labels.forEach(k=>{
+      const val = parts[k]; if(val<=0) return;
+      const ang = (val/total)*Math.PI*2;
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,start+ang); ctx.closePath();
+      ctx.fillStyle = colors[i++%colors.length]; ctx.fill();
+      start += ang;
+    });
+    // inner cutout
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath(); ctx.arc(cx,cy,inner,0,Math.PI*2); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    // center text
+    ctx.fillStyle = "#e6ecf3"; ctx.textAlign="center";
+    ctx.font = "700 18px system-ui"; ctx.fillText("Total Savings", cx, cy-4);
+    ctx.font = "700 20px system-ui"; ctx.fillText(formatMoney(total), cx, cy+20);
+    // legend
+    ctx.font = "12px system-ui"; ctx.textAlign="left";
+    let y=14; i=0;
+    labels.forEach(k=>{
+      const val = parts[k]; if(val<=0) return;
+      ctx.fillStyle = colors[i%colors.length]; ctx.fillRect(10,y-8,10,10);
+      ctx.fillStyle = "#cbd6e6"; ctx.fillText(`${k}: ${formatMoney(val)}`, 26, y+2);
+      y += 16; i++;
+    });
+  }
+
+  function drawWaterfall(canvas, segments, cost){
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+    const totalSavings = segments.reduce((a,b)=>a+b.value,0);
+    const net = totalSavings - cost;
+    const maxVal = Math.max(cost, totalSavings, Math.abs(net));
+    const pad = 40, barW = (W - pad*2) / (segments.length + 2);
+    const scale = (H - pad*2) / (maxVal||1);
+    // Axes
+    ctx.strokeStyle = "#1e2742"; ctx.beginPath(); ctx.moveTo(pad, H-pad); ctx.lineTo(W-pad, H-pad); ctx.stroke();
+    // Bars
+    let x = pad + 10;
+    // Cost bar
+    drawBar(ctx, x, H-pad, cost, scale, "#ff5d5d"); drawLabel(ctx, x, H-pad, barW, -cost, "Annual Cost");
+    x += barW + 10;
+    // Savings bars
+    segments.forEach(seg=>{
+      drawBar(ctx, x, H-pad, seg.value, scale, seg.color);
+      drawLabel(ctx, x, H-pad, barW, seg.value, seg.name);
+      x += barW + 10;
+    });
+    // Net bar
+    drawBar(ctx, x, H-pad, net, scale, net>=0?"#1ab981":"#ff5d5d");
+    drawLabel(ctx, x, H-pad, barW, net, "Net");
+  }
+
+  function drawBar(ctx, x, baseline, val, scale, color){
+    const h = val*scale;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, baseline - h, 24, h);
+  }
+  function drawLabel(ctx, x, baseline, w, val, text){
+    ctx.fillStyle = "#cbd6e6"; ctx.font = "11px system-ui"; ctx.textAlign="center";
+    ctx.fillText(text, x+12, baseline+14);
+    ctx.font = "bold 12px system-ui";
+    ctx.fillText((val>=0?"+":"") + formatMoney(val), x+12, baseline - (val* ((baseline>0)?0.9:0))*0.02 - 8);
+  }
+  function drawEmpty(canvas, msg){
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle="#cbd6e6"; ctx.textAlign="center"; ctx.font="13px system-ui";
+    ctx.fillText(msg, W/2, H/2);
+  }
+
+  function formatMoney(v){ return new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v); }
+
+  // ---------- Wiring ----------
+  function wire(){
+    // Core
+    bindNumberRange("U");
+    bindNumberRange("P");
+    // SSE
+    bindCheck("SSE_enabled","SSE_enabled");
+    bindPair("SWG_cost","SWG_cost_rng","SWG_cost",0,100);
+    bindPair("SWG_pct","SWG_pct_rng","SWG_pct",0,1);
+    bindPair("CASB_cost","CASB_cost_rng","CASB_cost",0,100);
+    bindPair("CASB_pct","CASB_pct_rng","CASB_pct",0,1);
+    bindPair("ZTNA_cost","ZTNA_cost_rng","ZTNA_cost",0,100);
+    bindPair("ZTNA_pct","ZTNA_pct_rng","ZTNA_pct",0,1);
+    // VDI
+    bindCheck("VDI_enabled","VDI_enabled");
+    bindPair("VDI_seats","VDI_seats_rng","VDI_seats",0,1e6);
+    bindPair("VDI_cost","VDI_cost_rng","VDI_cost",0,1e3);
+    bindPair("VDI_pct","VDI_pct_rng","VDI_pct",0,1);
+    // EDR
+    bindCheck("EDR_enabled","EDR_enabled");
+    bindPair("EDR_inc","EDR_inc_rng","EDR_inc",0,1e7);
+    bindPair("EDR_pct","EDR_pct_rng","EDR_pct",0,1);
+    bindPair("HR_rate","HR_rate_rng","HR_rate",0,1000);
+    bindPair("Min_alert","Min_alert_rng","Min_alert",1,240);
+    // EDR shortcuts
+    $("#min10").onclick = ()=>{ state.Min_alert=10; $("#Min_alert").value=10; $("#Min_alert_rng").value=10; update(); save(); };
+    $("#min20").onclick = ()=>{ state.Min_alert=20; $("#Min_alert").value=20; $("#Min_alert_rng").value=20; update(); save(); };
+    $("#min30").onclick = ()=>{ state.Min_alert=30; $("#Min_alert").value=30; $("#Min_alert_rng").value=30; update(); save(); };
+    // BYOD
+    bindCheck("BYOD_enabled","BYOD_enabled");
+    bindPair("Devices","Devices_rng","Devices",0,1e7);
+    bindPair("Dev_cost","Dev_cost_rng","Dev_cost",0,1e5);
+    // Presets
+    $("#presetCon").onclick = ()=>preset("con");
+    $("#presetExp").onclick = ()=>preset("exp");
+    $("#presetAgg").onclick = ()=>preset("agg");
+    // Actions
+    $("#resetBtn").onclick = ()=>{ Object.assign(state, defaults); wire(); update(); save(); };
+    $("#shareBtn").onclick = ()=>{
+      const sp=new URLSearchParams();
+      Object.entries(state).forEach(([k,v])=> sp.set(k, String(v)));
+      navigator.clipboard.writeText(location.origin+location.pathname+"?"+sp.toString()).then(()=> alert("Link with current inputs copied."));
+    };
+    $("#exportBtn").onclick = exportCSV;
+    $("#setBreakEven").onclick = ()=>{
+      const m = compute();
+      state.P = m.be;
+      $("#P_num").value = m.be.toFixed(2);
+      $("#P_rng").value = m.be.toFixed(2);
+      update(); save();
+    };
+    // Seed values into inputs
+    $("#U_num").value = state.U; $("#U_rng").value = state.U;
+    $("#P_num").value = state.P; $("#P_rng").value = state.P;
+    $("#SSE_enabled").checked = state.SSE_enabled;
+    $("#SWG_cost").value = state.SWG_cost; $("#SWG_cost_rng").value = state.SWG_cost;
+    $("#SWG_pct").value = state.SWG_pct; $("#SWG_pct_rng").value = state.SWG_pct;
+    $("#CASB_cost").value = state.CASB_cost; $("#CASB_cost_rng").value = state.CASB_cost;
+    $("#CASB_pct").value = state.CASB_pct; $("#CASB_pct_rng").value = state.CASB_pct;
+    $("#ZTNA_cost").value = state.ZTNA_cost; $("#ZTNA_cost_rng").value = state.ZTNA_cost;
+    $("#ZTNA_pct").value = state.ZTNA_pct; $("#ZTNA_pct_rng").value = state.ZTNA_pct;
+    $("#VDI_enabled").checked = state.VDI_enabled;
+    $("#VDI_seats").value = state.VDI_seats; $("#VDI_seats_rng").value = state.VDI_seats;
+    $("#VDI_cost").value = state.VDI_cost; $("#VDI_cost_rng").value = state.VDI_cost;
+    $("#VDI_pct").value = state.VDI_pct; $("#VDI_pct_rng").value = state.VDI_pct;
+    $("#EDR_enabled").checked = state.EDR_enabled;
+    $("#EDR_inc").value = state.EDR_inc; $("#EDR_inc_rng").value = state.EDR_inc;
+    $("#EDR_pct").value = state.EDR_pct; $("#EDR_pct_rng").value = state.EDR_pct;
+    $("#HR_rate").value = state.HR_rate; $("#HR_rate_rng").value = state.HR_rate;
+    $("#Min_alert").value = state.Min_alert; $("#Min_alert_rng").value = state.Min_alert;
+    $("#BYOD_enabled").checked = state.BYOD_enabled;
+    $("#Devices").value = state.Devices; $("#Devices_rng").value = state.Devices;
+    $("#Dev_cost").value = state.Dev_cost; $("#Dev_cost_rng").value = state.Dev_cost;
+  }
+
+  function save(){
+    try{ localStorage.setItem("seraphic_roi_v2", JSON.stringify(state)); }catch(e){}
+  }
+
+  function update(){
+    const k = compute();
+    // KPIs
+    $("#kpiBreakEven").textContent = fmt2.format(k.be);
+    $("#kpiAnnualCost").textContent = fmt0.format(k.annualCost);
+    $("#kpiTotalSavings").textContent = fmt0.format(k.totalSavings);
+    const netEl = $("#kpiNet"); netEl.textContent = (k.net>=0?"+":"")+fmt0.format(k.net);
+    const netKpi = $("#netKpi"); netKpi.classList.remove("good","bad"); netKpi.classList.add(k.net>=0?"good":"bad");
+
+    // Breakdown
+    const rows = [
+      ["SSE (SWG+CASB+ZTNA)", fmt0.format(k.SSE)],
+      ["VDI (S2)", fmt0.format(k.S2)],
+      ["EDR (S3) — $/incident " + fmt2.format(k.edrCostPer), fmt0.format(k.S3)],
+      ["BYOD (S5)", fmt0.format(k.S5)],
+      ["Total Savings", fmt0.format(k.totalSavings)],
+      ["Annual Seraphic Cost", fmt0.format(k.annualCost)],
+      ["Break-even $/user/mo", fmt2.format(k.be)],
+      ["Net Benefit", (k.net>=0?"+":"")+fmt0.format(k.net)]
+    ];
+    const tb = $("#breakdown"); tb.innerHTML="";
+    rows.forEach(([k,v])=>{
+      const tr=document.createElement("tr");
+      const td1=document.createElement("td"); td1.textContent=k;
+      const td2=document.createElement("td"); td2.textContent=v;
+      tr.appendChild(td1); tr.appendChild(td2); tb.appendChild(tr);
+    });
+
+    // Charts
+    const donut = document.getElementById("donut");
+    drawDonut(donut, {"SSE":k.SSE,"VDI":k.S2,"EDR":k.S3,"BYOD":k.S5});
+    const water = document.getElementById("water");
+    drawWaterfall(water, [
+      {name:"SSE", value:k.SSE, color:"#4da3ff"},
+      {name:"VDI", value:k.S2, color:"#1ab981"},
+      {name:"EDR", value:k.S3, color:"#ffb020"},
+      {name:"BYOD", value:k.S5, color:"#b781ff"},
+    ], k.annualCost);
+  }
+
+  function exportCSV(){
+    const m = compute();
+    const lines = [];
+    lines.push("Field,Value");
+    lines.push("Users,"+state.U);
+    lines.push("Seraphic price per user per month (P),"+state.P.toFixed(2));
+    lines.push("SSE (SWG+CASB+ZTNA),"+m.SSE.toFixed(2));
+    lines.push("VDI (S2),"+m.S2.toFixed(2));
+    lines.push("EDR (S3),"+m.S3.toFixed(2));
+    lines.push("BYOD (S5),"+m.S5.toFixed(2));
+    lines.push("Total Savings,"+m.totalSavings.toFixed(2));
+    lines.push("Annual Seraphic Cost,"+(m.annualCost).toFixed(2));
+    lines.push("Break-even $/user/mo,"+m.be.toFixed(2));
+    lines.push("Net Benefit,"+m.net.toFixed(2));
+    const blob = new Blob([lines.join("\\n")], {type: "text/csv"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "Seraphic_ROI_export.csv"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Boot
+  wire();
+  update();
+</script>
+
+
+</body></html>
